@@ -1,4 +1,93 @@
-function playTone(frequency,duration=0.12,type='sine',volume=0.045,delay=0){
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivals in Minecraft — Beta</title>
+<style>
+*{box-sizing:border-box}
+:root{--cyan:#38d9ff;--mint:#20e0b4;--deep:#07132e}
+body{
+ margin:0;min-height:100vh;padding:28px 16px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;color:#dffaff;
+ background:radial-gradient(ellipse at 50% 45%,#073b86 0%,#08265c 42%,#050b20 100%);
+ font-family:"Courier New",monospace;overflow-x:hidden
+}
+.top{position:absolute;top:20px;left:24px;font-size:13px;font-weight:900;letter-spacing:1px;color:#8deaff}
+.panel{
+ width:min(100%,760px);padding:55px 48px 42px;text-align:center;
+ border:1px solid #2589c7;border-radius:22px;
+ background:linear-gradient(145deg,rgba(5,22,53,.94),rgba(4,34,82,.9));
+ box-shadow:0 0 35px #008cff30,inset 0 0 35px #007dff12;
+}
+.kicker{font-size:12px;letter-spacing:3px;color:#55cfff;font-weight:bold;margin-bottom:20px}
+h1{font-size:clamp(29px,6vw,50px);line-height:1.2;margin:0 0 14px;color:#e7faff;text-shadow:0 0 12px #20aaff}
+h1 span{color:#19e7bd}
+.desc{font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#c7eaff;margin:0 auto 28px;max-width:560px}
+input{
+ width:100%;height:68px;padding:0 22px;border:2px solid #2689c8;border-radius:16px;
+ background:#061b43;color:#fff;font:bold 17px "Courier New",monospace;outline:none;
+ box-shadow:inset 0 0 18px #007bff22
+}
+input:focus{border-color:#42dfff;box-shadow:0 0 18px #12aaff55}
+input::placeholder{color:#73cfff}
+button{
+ width:100%;height:68px;margin-top:12px;border:2px solid #27e2c5;border-radius:16px;
+ background:linear-gradient(100deg,#12b8c9,#19d7ae);color:#eaffff;
+ font:bold 17px "Courier New",monospace;cursor:pointer;text-shadow:0 1px 2px #087b8b;
+ box-shadow:0 0 18px #00d7c044
+}
+button:hover{filter:brightness(1.12)}
+#message{min-height:24px;margin:20px 0 0;font-weight:bold;font-size:14px}
+.ready{margin-top:30px;font-size:12px;letter-spacing:1px;color:#a5d6eb}
+footer{margin-top:25px;text-align:center;font-size:12px;color:#8abbd7}
+#effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.particle{position:absolute;top:-30px;animation:fall linear forwards;font-size:24px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.15}}
+.steve{position:fixed;left:-120px;bottom:12%;font-size:82px;z-index:6;animation:walk 5s linear forwards}
+@keyframes walk{to{left:110vw}}
+.davb1d-entry{
+ position:fixed;left:50%;bottom:-110vh;transform:translateX(-50%);
+ width:min(92vw,900px);z-index:10;pointer-events:none;
+ animation:davb1dRise 8s ease-out forwards;
+ filter:drop-shadow(0 0 24px #ff3434aa)
+}
+.davb1d-entry img{display:block;width:100%;height:auto;border:2px solid #38d9ff;border-radius:14px}
+@keyframes davb1dRise{
+ 0%{bottom:-110vh;opacity:0}
+ 18%{bottom:5vh;opacity:1}
+ 78%{bottom:5vh;opacity:1}
+ 100%{bottom:5vh;opacity:0}
+}
+.rainbow{animation:rainbow 1.5s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+@media(max-width:560px){.panel{padding:38px 20px 30px}.kicker{letter-spacing:2px}.desc{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="top">RIVALS IN MINECRAFT</div>
+<div id="effects"></div>
+<main class="panel" id="panel">
+ <div class="kicker">COMMUNITY PROJECT • BETA</div>
+ <h1>Rivals in Minecraft<span>_</span></h1>
+ <p class="desc">Добро пожаловать! Введи секретный код, чтобы перейти к загрузке бета-версии.</p>
+ <form id="codeForm">
+  <input id="code" autocomplete="off" placeholder="➤ Секретный код..." aria-label="Секретный код">
+  <button type="submit">⇩ &nbsp; АКТИВИРОВАТЬ</button>
+ </form>
+ <p id="message" role="status"></p>
+ <div class="ready">— SYSTEM READY · HAVE FUN! —</div>
+</main>
+<footer>Rivals In Minecraft • Fan-made project</footer>
+<script>
+const form=document.getElementById('codeForm');
+const input=document.getElementById('code');
+const message=document.getElementById('message');
+const effects=document.getElementById('effects');
+const panel=document.getElementById('panel');
+let activeTimers=[];
+let audioContext;
+[29.12.2026 23:36] Davb1dYT: function playTone(frequency,duration=0.12,type='sine',volume=0.045,delay=0){
  try{
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return;
@@ -98,7 +187,7 @@ form.addEventListener('submit',event=>{
   el.className='davb1d-entry';
   const img=document.createElement('img');
   img.src='davb1d-effect.png';
-[29.12.2026 23:24] Davb1dYT: img.alt='Minecraft-персонаж с табличкой «Подпишись на мой канал»';
+[29.12.2026 23:36] Davb1dYT: img.alt='Minecraft-персонаж с табличкой «Подпишись на мой канал»';
   el.appendChild(img);
   document.body.appendChild(el);
   activeTimers.push(setTimeout(()=>el.remove(),8200));
