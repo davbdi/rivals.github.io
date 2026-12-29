@@ -161,10 +161,5 @@ form.addEventListener("submit", event => {
     showEffect(action);
   }
 });
-</script>
-// После добавления ZIP-файла в папку сайта укажи его имя ниже.
-const SECRET_CODE = 'RIVALS-2027';
-const DOWNLOAD_FILE = 'Rivals In Minecraft(Beta).zip';
-const form=document.getElementById('codeForm'),input=document.getElementById('secretCode'),message=document.getElementById('message');
-form.addEventListener('submit',e=>{e.preventDefault();if(input.value.trim().toUpperCase()!==SECRET_CODE){message.className='';message.textContent='Неверный код. Попробуй ещё раз.';return;}const link=document.createElement('a');link.href=DOWNLOAD_FILE;link.download=DOWNLOAD_FILE;link.click();message.className='ok';message.textContent='Код принят! Если загрузка не началась, файл сборки ещё не добавлен на сайт.';});
-</script></body></html>
+</script></body><html>
+
