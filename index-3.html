@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivals in Minecraft — Beta</title>
+<style>
+:root { --green:#00e889; --purple:#a77aff; }
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:24px; color:#f4f4fb; background:radial-gradient(ellipse at center,#090b1b 0%,#050611 75%);
+  font-family:Arial, sans-serif; overflow-x:hidden;
+}
+.panel {
+  width:min(100%,940px); min-height:700px; padding:64px 6.5% 48px;
+  border:2px solid #25283a; border-radius:40px; background:rgba(7,9,25,.86);
+  text-align:center; position:relative; z-index:2; box-shadow:0 24px 80px #0007;
+}
+.kicker,.footer { color:#85879d; font:clamp(13px,2.5vw,25px) Georgia,serif; letter-spacing:.22em; }
+h1 { margin:54px 0 48px; font: bold clamp(34px,6vw,62px) Georgia,serif; letter-spacing:.12em; line-height:1.25; }
+h1 span { color:var(--purple); }
+.intro { font-size:clamp(18px,3.7vw,40px); line-height:1.55; color:#c4c6d5; margin:0 auto 72px; max-width:850px; }
+.input-wrap {
+  display:flex; align-items:center; gap:22px; border:2px solid #55596f; border-radius:28px;
+  padding:20px 34px; min-height:125px; margin-bottom:38px; background:#060816;
+}
+.prompt { color:var(--green); font: bold 42px monospace; }
+input {
+  width:100%; min-width:0; color:white; background:transparent; border:0; outline:0;
+  font: bold clamp(22px,4vw,36px) Georgia,serif; letter-spacing:.04em;
+}
+button {
+  width:100%; min-height:150px; border:2px solid #21df9a; border-radius:28px;
+  background:linear-gradient(110deg,#003e32,#15263f); color:white; cursor:pointer;
+  font-size:clamp(22px,4vw,38px); font-weight:800; letter-spacing:.03em;
+}
+button:active { transform:scale(.99); }
+#message { min-height:34px; margin:22px 0 34px; font-size:20px; color:#ff8a9a; }
+.footer { margin-top:80px; font-size:clamp(12px,2.1vw,21px); }
+#effects { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+.particle { position:absolute; top:-30px; animation:fall linear forwards; }
+@keyframes fall { to { transform:translateY(110vh) rotate(360deg); opacity:.2; } }
+.fire { animation:rise linear forwards; }
+@keyframes rise { to { transform:translateY(-110vh) scale(.2); opacity:0; } }
+.steve {
+  position:fixed; z-index:6; left:50%; bottom:8%; transform:translateX(-50%);
+  font-size:clamp(70px,16vw,150px); animation:steveMove 2.2s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 20px #5b9fff);
+}
+@keyframes steveMove { from {translate:-80px 0; rotate:-8deg} to {translate:80px -35px; rotate:8deg} }
+.rainbow { animation:rainbow 1s linear infinite; }
+@keyframes rainbow { 0%{filter:hue-rotate(0deg)} 100%{filter:hue-rotate(360deg)} }
+@media(max-width:600px) {
+ .panel { min-height:0; padding:42px 22px 34px; border-radius:28px; }
+ h1 { margin:42px 0 34px; }
+ .intro { margin-bottom:44px; }
+ .input-wrap { min-height:86px; padding:14px 18px; gap:12px; border-radius:20px; }
+ button { min-height:100px; border-radius:20px; }
+ .footer { margin-top:48px; }
+}
+</style>
+</head>
+<body>
+<main class="panel" id="panel">
+  <div class="kicker">COMMUNITY PROJECT · BETA</div>
+  <h1>Rivals <span>in</span><br><span>Minecraft_</span></h1>
+  <p class="intro">Добро пожаловать! Введи секретный код,<br> чтобы перейти к загрузке бета-версии.</p>
+  <form id="codeForm">
+    <div class="input-wrap">
+      <span class="prompt">&gt;</span>
+      <input id="codeInput" type="text" placeholder="Введи код..." autocomplete="off" spellcheck="false">
+    </div>
+    <button type="submit">⇩　 АКТИВИРОВАТЬ</button>
+  </form>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div class="footer">— SYSTEM READY · HAVE FUN! —</div>
+</main>
+<div id="effects"></div>
+<script>
+(() => {
+  "use strict";
+  const form = document.getElementById("codeForm");
+  const input = document.getElementById("codeInput");
+  const message = document.getElementById("message");
+  const effects = document.getElementById("effects");
+  let timers = [];
+
+  function clearEffects() {
+    timers.forEach(id => { clearInterval(id); clearTimeout(id); });
+    timers = [];
+    effects.innerHTML = "";
+    document.body.classList.remove("rainbow");
+    const oldSteve = document.getElementById("steveEffect");
+    if (oldSteve) oldSteve.remove();
+  }
+
+  function sound(freq=660) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = freq;
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      oscillator.connect(gain); gain.connect(ctx.destination);
+      oscillator.start(); oscillator.stop(ctx.currentTime + 0.19);
+      oscillator.onended = () => ctx.close();
+    } catch (_) {}
+  }
+
+  function makeParticles(symbol, count, className, durationMin, durationMax) {
+    clearEffects();
+    for (let i=0; i<count; i++) {
+      const el = document.createElement("span");
+      el.className = "particle " + className;
+      el.textContent = symbol;
+      el.style.left = Math.random()*100 + "vw";
+      el.style.fontSize = (14 + Math.random()*22) + "px";
+      el.style.animationDuration = (durationMin + Math.random()*(durationMax-durationMin)) + "s";
+      el.style.animationDelay = (-Math.random()*5) + "s";
+      effects.appendChild(el);
+    }
+    const refresh = setInterval(() => {
+      if (effects.children.length < count) {
+        const el = document.createElement("span");
+        el.className = "particle " + className;
+        el.textContent = symbol;
+        el.style.left = Math.random()*100 + "vw";
+        el.style.fontSize = (14 + Math.random()*22) + "px";
+        el.style.animationDuration = (durationMin + Math.random()*(durationMax-durationMin)) + "s";
+        effects.appendChild(el);
+      }
+    }, 350);
+    timers.push(refresh);
+  }
+
+  function activate(code) {
+    message.style.color = "#00e889";
+    if (code === "Rivals-2027") {
+      clearEffects();
+      message.textContent = "Код принят! Начинается загрузка...";
+      sound(880);
+      const link = document.createElement("a");
+      link.href = "https://github.com/davbdi/rivals.github.io/releases/download/v1.0/Rivals.In.Minecraft.Beta.zip";
+      link.download = "Rivals.In.Minecraft.Beta.zip";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } else if (code === "Steve-2027") {
+      clearEffects();
+      const steve = document.createElement("div");
+      steve.id = "steveEffect";
+      steve.className = "steve";
+      steve.textContent = "🧑🏻‍💻";
+      effects.appendChild(steve);
+      message.textContent = "Стив появился!";
+      sound(520);
+    } else if (code === "Snow-2027") {
+      makeParticles("❄", 48, "", 5, 10);
+      message.textContent = "Снежная анимация включена!";
+      sound(740);
+    } else if (code === "Fire-2027") {
+      makeParticles("🔥", 30, "fire", 3, 6);
+      message.textContent = "Эффект огня включён!";
+      sound(390);
+    } else if (code === "Secret-2027") {
+      clearEffects();
+      document.body.classList.add("rainbow");
+      makeParticles("✦", 55, "", 3, 7);
+      document.body.classList.add("rainbow");
+      message.textContent = "Секретный эффект активирован!";
+      sound(990);
+    } else {
+      clearEffects();
+      message.style.color = "#ff8798";
+      message.textContent = "Неверный код. Попробуй ещё раз.";
+      sound(220);
+    }
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    activate(input.value.trim());
+  });
+})();
+</script>
+</body>
+</html>
