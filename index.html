@@ -26,6 +26,142 @@ button{width:100%;padding:16px;border:1px solid #49ef7b;border-radius:12px;backg
 <div class="hint">— SYSTEM READY · HAVE FUN! —</div>
 </section></main><footer>Rivals in Minecraft · Fan-made project</footer>
 <script>
+const form = document.getElementById("codeForm");
+const input = document.getElementById("secretCode");
+const message = document.getElementById("message");
+
+const codes = {
+  "RIVALS-2027": "download",
+  "STEVE-2027": "steve",
+  "SNOW-2027": "snow",
+  "FIRE-2027": "fire",
+  "SECRET-2027": "secret"
+};
+
+let effectTimer;
+
+function sound() {
+  try {
+    const audio = new AudioContext();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.frequency.value = 650;
+    gain.gain.value = 0.08;
+    oscillator.start();
+    oscillator.stop(audio.currentTime + 0.2);
+  } catch (e) {}
+}
+
+function clearEffect() {
+  clearInterval(effectTimer);
+  document.getElementById("rivals-effect")?.remove();
+  document.body.style.backgroundColor = "";
+}
+
+function showEffect(type) {
+  clearEffect();
+
+  const box = document.createElement("div");
+  box.id = "rivals-effect";
+  box.style.cssText = 
+    position:fixed;inset:0;z-index:9999;
+    pointer-events:none;overflow:hidden;
+    display:flex;align-items:center;
+    justify-content:center;flex-wrap:wrap;
+    font-size:42px;text-align:center;
+    animation:rivalsPop .5s ease;
+  ;
+
+  const style = document.createElement("style");
+  style.textContent = 
+    @keyframes rivalsPop {
+      from {opacity:0;transform:scale(.5)}
+      to {opacity:1;transform:scale(1)}
+    }
+    .rivals-particle {
+      position:absolute;top:-60px;
+      animation:rivalsFall 4s linear infinite;
+    }
+    @keyframes rivalsFall {
+      to {transform:translateY(110vh) rotate(360deg)}
+    }
+  ;
+  document.head.appendChild(style);
+
+  const titles = {
+    steve: "🟦 STEVE ПОЯВИЛСЯ! 🟦",
+    snow: "❄️ СНЕГОПАД! ❄️",
+    fire: "🔥 ОГНЕННЫЙ ЭФФЕКТ! 🔥",
+    secret: "🌈 СЕКРЕТНАЯ АНИМАЦИЯ! 🌈"
+  };
+
+  const title = document.createElement("div");
+  title.textContent = titles[type];
+  title.style.cssText = 
+    position:relative;z-index:2;
+    padding:20px;background:#10152ddd;
+    border:2px solid white;border-radius:16px;
+    color:white;font:bold 22px Consolas,monospace;
+  ;
+  box.appendChild(title);
+
+  const symbols = {
+    steve: ["🟦","🟩","🟫"],
+    snow: ["❄️","❅","❆"],
+    fire: ["🔥","✨","🔥"],
+    secret: ["🌟","💜","💚","⭐️"]
+  };
+
+  for (let i = 0; i < 35; i++) {
+    const particle = document.createElement("span");
+    particle.className = "rivals-particle";
+    particle.textContent =
+      symbols[type][i % symbols[type].length];
+    particle.style.left = Math.random() * 100 + "%";
+    particle.style.animationDelay = Math.random() * 3 + "s";
+    box.appendChild(particle);
+  }
+
+  document.body.appendChild(box);
+  sound();
+
+  effectTimer = setTimeout(clearEffect, 5000);
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const code = input.value.trim().toUpperCase();
+  const action = codes[code];
+
+  clearEffect();
+
+  if (!action) {
+    message.className = "";
+    message.textContent = "❌ Неверный код! Попробуйте ещё раз.";
+    sound();
+    return;
+  }
+
+  message.className = "ok";
+
+  if (action === "download") {
+    message.textContent = "✅ Код принят! Начинается скачивание...";
+
+    const link = document.createElement("a");
+    link.href = "https://github.com/davbdi/rivals.github.io/releases/download/v1.0/Rivals.In.Minecraft.Beta.zip";
+    link.download = "Rivals.In.Minecraft.Beta.zip";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } else {
+    message.textContent = "✅ Секретный код активирован!";
+    showEffect(action);
+  }
+});
+</script>
 // После добавления ZIP-файла в папку сайта укажи его имя ниже.
 const SECRET_CODE = 'RIVALS-2027';
 const DOWNLOAD_FILE = 'Rivals In Minecraft(Beta).zip';
