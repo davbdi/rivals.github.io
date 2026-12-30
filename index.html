@@ -224,9 +224,12 @@ function activate(){
  show("Твой секретный эффект активирован!","#62ffb0");
  sound("secret");
 
- const character=document.createElement("div");
+ const character=document.createElement("img");
  character.className="davb1d-character";
- character.textContent="🧍";
+ character.src="davb1d-effect.png";
+character.style.width="250px";
+character.style.height="auto";
+character.style.objectFit="contain";
  document.body.appendChild(character);
 
  const text=document.createElement("div");
