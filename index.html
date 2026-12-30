@@ -50,6 +50,30 @@ button:hover{filter:brightness(1.12)}
 }
 .shake{animation:shake .28s linear}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.davb1d-character {
+  position: fixed;
+  left: 50%;
+  bottom: -120px;
+  transform: translateX(-50%);
+  font-size: 85px;
+  z-index: 10;
+  animation: davb1d-rise 2s forwards;
+}
+@keyframes davb1d-rise {
+  to { bottom: 25%; }
+}
+.davb1d-text {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #42eaff;
+  font-size: clamp(17px, 4vw, 27px);
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0 0 15px #00cfff;
+  z-index: 11;
+}
 </style>
 </head>
 <body>
