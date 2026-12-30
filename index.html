@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rivals in Minecraft</title>
 <style>
 *{box-sizing:border-box}
@@ -53,6 +53,7 @@ button:hover{filter:brightness(1.12)}
 </style>
 </head>
 <body>
+
 <main class="card" id="card">
  <div class="tag">MINECRAFT × RIVALS</div>
  <h1>Rivals in Minecraft</h1>
@@ -62,35 +63,49 @@ button:hover{filter:brightness(1.12)}
  <div id="message" role="status" aria-live="polite"></div>
  <div class="hint">RIVALS IN MINECRAFT · BETA</div>
 </main>
+
 <script>
+(function(){
+"use strict";
+
 const ZIP_URL="https://github.com/davbdi/rivals.github.io/releases/download/v1.0/Rivals.In.Minecraft.Beta.zip";
+
 const input=document.getElementById("codeInput");
 const button=document.getElementById("activateButton");
 const message=document.getElementById("message");
 const card=document.getElementById("card");
-let audioContext=null;
 
-function playTone(frequency,duration=.12,type="sine",volume=.045,delay=0){
- try{
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass)return;
-  if(!audioContext)audioContext=new AudioContextClass();
-  if(audioContext.state==="suspended")audioContext.resume();
-  const oscillator=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  const start=audioContext.currentTime+delay;
-  oscillator.type=type;
-  oscillator.frequency.setValueAtTime(frequency,start);
-  gain.gain.setValueAtTime(volume,start);
-  gain.gain.exponentialRampToValueAtTime(.001,start+duration);
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.start(start);
-  oscillator.stop(start+duration);
- }catch(error){}
+if(!input||!button||!message||!card){
+ alert("Ошибка: элементы сайта не найдены. Проверь index.html.");
+ return;
 }
 
-function playSound(kind){
+let audioContext=null;
+
+function playTone(freq,duration,type,volume,delay){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  if(!audioContext)audioContext=new Audio();
+  if(audioContext.state==="suspended")audioContext.resume();
+
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  const start=audioContext.currentTime+(delay||0);
+
+  osc.type=type||"sine";
+  osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(volume||.04,start);
+  gain.gain.exponentialRampToValueAtTime(.001,start+duration);
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start(start);
+  osc.stop(start+duration);
+ }catch(e){}
+}
+
+function sound(kind){
  const sounds={
   click:[[420,.07,"square",.025,0]],
   success:[[520,.12,"sine",.05,0],[660,.14,"sine",.05,.12],[880,.2,"sine",.05,.25]],
@@ -100,84 +115,108 @@ function playSound(kind){
   steve:[[330,.1,"square",.025,0],[440,.1,"square",.025,.13],[330,.1,"square",.025,.26]],
   secret:[[440,.1,"triangle",.035,0],[554,.1,"triangle",.035,.1],[659,.1,"triangle",.035,.2],[880,.2,"triangle",.04,.3]]
  };
- (sounds[kind]||[]).forEach(args=>playTone(...args));
+ (sounds[kind]||[]).forEach(function(t){
+  playTone(t[0],t[1],t[2],t[3],t[4]);
+ });
 }
 
-function showMessage(text,color){
+function show(text,color){
  message.textContent=text;
  message.style.color=color;
 }
 
-function makeParticles(symbol,count,duration,sound){
- playSound(sound);
+function particles(symbol,count,duration,soundName){
+ sound(soundName);
  for(let i=0;i<count;i++){
-  const item=document.createElement("div");
-  item.className="particle";
-  item.textContent=symbol;
-  item.style.left=Math.random()*100+"vw";
-  item.style.top="-40px";
-  item.style.fontSize=(18+Math.random()*25)+"px";
-  item.style.animationDuration=(duration*(.7+Math.random()*.7))+"s";
-  document.body.appendChild(item);
-  setTimeout(()=>item.remove(),duration*1500);
+  const p=document.createElement("div");
+  p.className="particle";
+  p.textContent=symbol;
+  p.style.left=Math.random()*100+"vw";
+  p.style.top="-40px";
+  p.style.fontSize=(18+Math.random()*25)+"px";
+  p.style.animationDuration=(duration*(.7+Math.random()*.7))+"s";
+  document.body.appendChild(p);
+  setTimeout(function(){p.remove();},duration*1500);
  }
 }
 
 function activate(){
- const code=input.value.trim();
- playSound("click");
+ try{
+  const code=input.value.trim();
 
- if(code==="Rivals-2027"){
-  playSound("success");
-  showMessage("Код принят! Начинается загрузка...","#62ffb0");
-  window.location.href=ZIP_URL;
- }
- else if(code==="Steve-2027"){
-  showMessage("Стив идёт к тебе!","#70dfff");
-  playSound("steve");
-  const steve=document.createElement("div");
-  steve.className="steve";
-  steve.textContent="🧍";
-  document.body.appendChild(steve);
-  setTimeout(()=>steve.remove(),5200);
- }
- else if(code==="Snow-2027"){
-  showMessage("Снег пошёл! ❄","#b8edff");
-  makeParticles("❄",65,5,"snow");
- }
- else if(code==="Fire-2027"){
-  showMessage("Осторожно, огонь! 🔥","#ffad55");
-  makeParticles("🔥",38,4,"fire");
- }
- else if(code==="Secret-2027"){
-  showMessage("СЕКРЕТНЫЙ ЭФФЕКТ АКТИВИРОВАН!","#ffe66d");
-  card.classList.add("rainbow");
-  playSound("secret");
-  for(let i=0;i<45;i++){
-   const star=document.createElement("div");
-   star.className="particle";
-   star.textContent="✨";
-   star.style.left=Math.random()*100+"vw";
-   star.style.top=Math.random()*100+"vh";
-   star.style.animationDuration="3s";
-   document.body.appendChild(star);
-   setTimeout(()=>star.remove(),3000);
+  sound("click");
+
+  if(code==="Rivals-2027"){
+   show("Код принят! Начинается загрузка...","#62ffb0");
+   sound("success");
+   window.location.assign(ZIP_URL);
+   return;
   }
-  setTimeout(()=>card.classList.remove("rainbow"),5000);
- }
- else{
-  showMessage("Неверный код. Попробуй ещё раз.","#ff7777");
-  playSound("error");
+
+  if(code==="Steve-2027"){
+   show("Стив идёт к тебе!","#70dfff");
+   sound("steve");
+   const steve=document.createElement("div");
+   steve.className="steve";
+   steve.textContent="🧍";
+   document.body.appendChild(steve);
+   setTimeout(function(){steve.remove();},5200);
+   return;
+  }
+
+  if(code==="Snow-2027"){
+   show("Снег пошёл! ❄","#b8edff");
+   particles("❄",65,5,"snow");
+   return;
+  }
+
+  if(code==="Fire-2027"){
+   show("Осторожно, огонь! 🔥","#ffad55");
+   particles("🔥",38,4,"fire");
+   return;
+  }
+
+  if(code==="Secret-2027"){
+   show("СЕКРЕТНЫЙ ЭФФЕКТ АКТИВИРОВАН!","#ffe66d");
+   card.classList.add("rainbow");
+   sound("secret");
+
+   for(let i=0;i<45;i++){
+    const star=document.createElement("div");
+    star.className="particle";
+    star.textContent="✨";
+    star.style.left=Math.random()*100+"vw";
+    star.style.top=Math.random()*100+"vh";
+    star.style.animationDuration="3s";
+    document.body.appendChild(star);
+    setTimeout(function(){star.remove();},3000);
+   }
+
+   setTimeout(function(){card.classList.remove("rainbow");},5000);
+   return;
+  }
+
+  show("Неверный код. Попробуй ещё раз.","#ff7777");
+  sound("error");
   card.classList.remove("shake");
   void card.offsetWidth;
   card.classList.add("shake");
+
+ }catch(error){
+  show("Ошибка JavaScript: "+error.message,"#ff7777");
  }
 }
 
 button.addEventListener("click",activate);
-input.addEventListener("keydown",event=>{
- if(event.key==="Enter")activate();
+
+input.addEventListener("keydown",function(event){
+ if(event.key==="Enter"){
+  event.preventDefault();
+  activate();
+ }
 });
+
+})();
 </script>
 </body>
 </html>
