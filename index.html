@@ -220,6 +220,27 @@ function activate(){
    return;
   }
 
+  if(code==="Davb1d"){
+ show("Твой секретный эффект активирован!","#62ffb0");
+ sound("secret");
+
+ const character=document.createElement("div");
+ character.className="davb1d-character";
+ character.textContent="🧍";
+ document.body.appendChild(character);
+
+ const text=document.createElement("div");
+ text.className="davb1d-text";
+ text.textContent="ПОДПИШИСЬ НА МОЙ КАНАЛ!";
+ document.body.appendChild(text);
+
+ setTimeout(()=>{
+  character.remove();
+  text.remove();
+ },7000);
+
+ return;
+  }
   show("Неверный код. Попробуй ещё раз.","#ff7777");
   sound("error");
   card.classList.remove("shake");
